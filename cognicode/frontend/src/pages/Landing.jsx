@@ -1,12 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Landing = () => {
     const navigate = useNavigate();
+    const { login } = useAuth();
 
-    const handleAction = () => {
-        navigate('/login');
+    const handleAction = async () => {
+        try {
+            await login('auto', 'auto');
+            navigate('/topics');
+        } catch (error) {
+            console.error('Failed to log in', error);
+        }
     };
 
     return (

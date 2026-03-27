@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
 // Pages & Components
-import Login from './pages/Login';
 import Solve from './pages/Solve';
 import Profile from './pages/Profile';
 import Navbar from './components/layout/Navbar';
@@ -13,7 +12,7 @@ const PrivateRoute = ({ children }) => {
     const { user, loading } = useAuth();
 
     if (loading) return <div className="p-8 text-white min-h-screen bg-background flex justify-center items-center font-bold text-2xl">Loading...</div>;
-    if (!user) return <Navigate to="/login" />;
+    if (!user) return <Navigate to="/" />;
 
     return children;
 };
@@ -37,7 +36,6 @@ function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
 
             <Route path="/topics" element={
                 <PrivateRoute>

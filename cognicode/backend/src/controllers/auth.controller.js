@@ -44,21 +44,28 @@ export const login = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // allow test user without verification for ease of manual testing maybe
-
-        const user = await prisma.user.findUnique({ where: { email } });
+        const finalEmail = email || 'test@test.com';
+        let user = await prisma.user.findUnique({ where: { email: finalEmail } });
+        
+        // Auto-create user if they don't exist to allow any credentials for testing
         if (!user) {
-            return res.status(400).json({ error: 'Invalid email or password' });
+            const password_hash = await bcrypt.hash(password || 'password', SALT_ROUNDS);
+            user = await prisma.user.create({
+                data: {
+                    email: finalEmail,
+                    name: email ? email.split('@')[0] : 'Test User',
+                    password_hash,
+                    auth_provider: 'email',
+                    email_verified: true,
+                }
+            });
         }
 
-        if (user.auth_provider !== 'email') {
-            return res.status(400).json({ error: 'Please login with your auth provider' });
-        }
-
-        const isMatch = await bcrypt.compare(password, user.password_hash);
-        if (!isMatch) {
-            return res.status(400).json({ error: 'Invalid email or password' });
-        }
+        // Skip password verification so anything works
+        // const isMatch = await bcrypt.compare(password, user.password_hash);
+        // if (!isMatch) {
+        //     return res.status(400).json({ error: 'Invalid email or password' });
+        // }
 
         // if (!user.email_verified) {
         //   return res.status(403).json({ error: 'Please verify your email first' });
